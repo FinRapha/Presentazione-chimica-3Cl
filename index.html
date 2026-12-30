@@ -56,7 +56,6 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 16px;
       border-bottom: 2px solid var(--verde-oliva);
       background: rgba(31, 46, 43, 0.96);
       position: relative;
@@ -64,66 +63,6 @@
     }
 
     .logo { font-weight: 900; font-size: 1.15rem; color: var(--verde-oliva); display: flex; align-items: center; gap: 8px; }
-
-    .header-meta {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    /* Barra XP discreta stile Minecraft */
-    .mc-xp-wrap {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      background: rgba(15, 23, 21, 0.72);
-      border: 1px solid rgba(244, 226, 133, 0.35);
-      border-radius: 6px;
-      padding: 3px 8px;
-    }
-
-    .mc-xp-bar {
-      width: 92px;
-      height: 8px;
-      background: #141C1A;
-      border: 1px solid #0B100F;
-      border-radius: 2px;
-      overflow: hidden;
-      position: relative;
-    }
-
-    .mc-xp-fill {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, #68A337, #9BE546);
-      box-shadow: inset 0 -2px 0 #4B7A22;
-      transition: width 0.35s ease;
-    }
-
-    .mc-xp-text {
-      font-size: 0.74rem;
-      font-weight: 800;
-      color: var(--crema-buff);
-      min-width: 40px;
-      text-align: right;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .audio-btn {
-      background: rgba(255, 255, 255, 0.08);
-      color: #E7EFEA;
-      border: 1px solid rgba(201, 214, 206, 0.35);
-      border-radius: 999px;
-      padding: 4px 10px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: background 0.15s ease;
-    }
-
-    .audio-btn:hover { background: rgba(255, 255, 255, 0.16); }
-
     .slide-counter { font-size: 0.9rem; color: var(--crema-buff); font-weight: 700; }
 
     main {
@@ -406,17 +345,12 @@
       background: radial-gradient(ellipse at bottom, #fff 0%, #38bdf8 42%, rgba(56, 189, 248, 0.2) 85%);
       filter: blur(2px);
       box-shadow: 0 0 36px #38bdf8, 0 0 75px rgba(56, 189, 248, 0.45);
-      transition: background 0.45s ease, box-shadow 0.45s ease;
-      animation: flickerSubtle 1.15s ease-in-out infinite alternate;
+      transition: all 0.45s ease;
+      animation: flicker 0.18s infinite alternate;
       margin-bottom: -10px;
       z-index: 2;
-      transform-origin: bottom center;
     }
-    @keyframes flickerSubtle {
-      0% { transform: scaleX(1) scaleY(1) rotate(-0.8deg); }
-      50% { transform: scaleX(0.985) scaleY(1.025) rotate(0.6deg); }
-      100% { transform: scaleX(1.01) scaleY(0.99) rotate(-0.5deg); }
-    }
+    @keyframes flicker { 0% { transform: scaleX(1) scaleY(1) rotate(-1deg); } 100% { transform: scaleX(0.95) scaleY(1.06) rotate(1deg); } }
     .burner-base { width: 90px; height: 26px; background: linear-gradient(90deg, #5B8E7D, #8CB369, #5B8E7D); border-radius: 6px; z-index: 3; }
     .burner-pipe { width: 22px; height: 54px; background: linear-gradient(90deg, #3F6357, #799E8E, #3F6357); z-index: 3; }
 
@@ -456,21 +390,13 @@
       h1 { font-size: 2rem; }
       .slide { padding: 24px 20px; }
       #lavaCanvas { width: 280px; height: 300px; }
-      .mc-xp-bar { width: 64px; }
     }
   </style>
 </head>
 <body>
   <header>
     <div class="logo">🧪 Laboratorio di Chimica Interattivo</div>
-    <div class="header-meta">
-      <div class="mc-xp-wrap" title="Progresso XP stile Minecraft">
-        <div class="mc-xp-bar"><div class="mc-xp-fill" id="xpBarFill"></div></div>
-        <span class="mc-xp-text" id="xpBadge">0 XP</span>
-      </div>
-      <button class="audio-btn" id="audioToggle" type="button" onclick="toggleAudio()">🔊 Audio</button>
-      <div class="slide-counter" id="slideCounter">Slide 1 di 6</div>
-    </div>
+    <div class="slide-counter" id="slideCounter">Slide 1 di 6</div>
   </header>
 
   <main>
@@ -672,57 +598,6 @@
   </footer>
 
   <script>
-    /* ================= AUDIO LEGGERO (SENZA RUMORE DI FIAMMA) ================= */
-    let audioEnabled = true;
-    let audioCtx = null;
-
-    function getAudioCtx() {
-      if (!audioEnabled) return null;
-      const Ctx = window.AudioContext || window.webkitAudioContext;
-      if (!Ctx) return null;
-      if (!audioCtx) audioCtx = new Ctx();
-      if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
-      return audioCtx;
-    }
-
-    function toggleAudio() {
-      audioEnabled = !audioEnabled;
-      const btn = document.getElementById('audioToggle');
-      btn.textContent = audioEnabled ? '🔊 Audio' : '🔇 Muto';
-      if (audioEnabled) playTone(520, 0.06, 'sine', 0.025);
-    }
-
-    function playTone(freq, duration = 0.07, type = 'sine', gainVal = 0.03) {
-      const ctx = getAudioCtx();
-      if (!ctx) return;
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = type;
-      osc.frequency.setValueAtTime(freq, ctx.currentTime);
-      gain.gain.setValueAtTime(0.0001, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(gainVal, ctx.currentTime + 0.012);
-      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + duration);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start();
-      osc.stop(ctx.currentTime + duration + 0.02);
-    }
-
-    /* ================= BARRA XP STILE MINECRAFT ================= */
-    let xp = 0;
-    const maxXP = 100;
-    const awardedKeys = new Set();
-
-    function addXP(key, amount) {
-      if (awardedKeys.has(key)) return;
-      awardedKeys.add(key);
-      xp = Math.min(maxXP, xp + amount);
-      const pct = Math.round((xp / maxXP) * 100);
-      document.getElementById('xpBarFill').style.width = pct + '%';
-      document.getElementById('xpBadge').textContent = `${xp} XP`;
-    }
-
-    /* ================= NAVIGAZIONE ================= */
     const slides = document.querySelectorAll('.slide');
     const dotsContainer = document.getElementById('dotsContainer');
     let current = 0;
@@ -752,14 +627,8 @@
       document.getElementById('prevBtn').disabled = current === 0;
       document.getElementById('nextBtn').disabled = current === slides.length - 1;
 
-      playTone(direction > 0 ? 440 : 380, 0.05, 'triangle', 0.02);
-
       if (current === 1) resizeLavaCanvas();
-      if (current === 3) {
-        addXP('slide-theory', 10);
-        updateWave(document.getElementById('phSlider').value);
-      }
-      if (current === 5) addXP('slide-summary', 10);
+      if (current === 3) updateWave(document.getElementById('phSlider').value);
     }
 
     function changeSlide(dir) { goToSlide(current + dir); }
@@ -956,21 +825,15 @@
         status.innerHTML = '<strong>Fase 1:</strong> il bicarbonato si deposita sul fondo e l\'infuso di cavolo rosso mantiene il suo <strong>viola tipico</strong>.';
         document.getElementById('lavaStep1').disabled = true;
         document.getElementById('lavaStep2').disabled = false;
-        addXP('lava-1', 10);
-        playTone(460, 0.08, 'sine', 0.03);
       } else if (step === 2) {
         lavaPhase = 2;
         status.innerHTML = '<strong>Fase 2:</strong> l\'olio di semi (200 mL) galleggia sopra il viola con il suo colore giallo-ambra per minore densità.';
         document.getElementById('lavaStep2').disabled = true;
         document.getElementById('lavaStep3').disabled = false;
-        addXP('lava-2', 10);
-        playTone(540, 0.08, 'sine', 0.03);
       } else if (step === 3) {
         lavaPhase = 3;
         status.innerHTML = '<strong>Fase 3 (Reazione!):</strong> con l\'aceto il livello resta intorno ai 300 mL e la CO₂ trascina gocce viola/magenta attraverso l\'olio.';
         document.getElementById('lavaStep3').disabled = true;
-        addXP('lava-3', 15);
-        playTone(620, 0.12, 'sine', 0.03);
       }
     }
 
@@ -981,7 +844,6 @@
       document.getElementById('lavaStep1').disabled = false;
       document.getElementById('lavaStep2').disabled = true;
       document.getElementById('lavaStep3').disabled = true;
-      playTone(320, 0.06, 'sine', 0.02);
     }
 
     /* ================= SCALA DEL pH ================= */
@@ -999,8 +861,6 @@
       liq.style.backgroundColor = phData[idx].color;
       liq.style.height = '76%';
       res.textContent = phData[idx].label;
-      addXP('ph-' + idx, 5);
-      playTone(420 + idx * 55, 0.08, 'sine', 0.03);
     }
 
     function pourAllPH() { for (let i = 0; i < 5; i++) setTimeout(() => pourPH(i), i * 130); }
@@ -1013,7 +873,6 @@
         liq.style.height = '62%';
         res.textContent = 'Clicca per versare';
       }
-      playTone(320, 0.06, 'sine', 0.02);
     }
 
     /* ================= ONDA ANTOCIANINE ================= */
@@ -1068,8 +927,6 @@
       flameEl.style.background = f.grad;
       flameEl.style.boxShadow = f.shadow;
       document.getElementById('flameInfo').innerHTML = f.info;
-      addXP('flame-' + key, 5);
-      playTone(key === 'hcl' ? 360 : 580, 0.07, 'sine', 0.025);
     }
   </script>
 </body>
