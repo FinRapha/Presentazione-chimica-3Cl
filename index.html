@@ -75,65 +75,7 @@
       overflow: hidden;
     }
 
-    /* ================= SCIA DI VENTO LEGGERA (NO LAG) ================= */
-    .wind-trail-layer {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 30;
-      overflow: hidden;
-      opacity: 0;
-      transition: opacity 0.2s ease;
-    }
-
-    .wind-trail-layer.active { opacity: 1; }
-
-    .wind-streak {
-      position: absolute;
-      left: -45vw;
-      height: var(--h, 2px);
-      width: var(--w, 42vw);
-      top: var(--y, 50%);
-      border-radius: 999px;
-      background: linear-gradient(
-        90deg,
-        transparent 0%,
-        rgba(244, 226, 133, 0.12) 25%,
-        rgba(140, 179, 105, 0.55) 75%,
-        rgba(255, 255, 255, 0.8) 100%
-      );
-      will-change: transform;
-    }
-
-    .wind-trail-layer.go-next .wind-streak {
-      animation: windSweepNext 0.92s cubic-bezier(0.16, 0.84, 0.44, 1) forwards;
-    }
-
-    .wind-trail-layer.go-prev .wind-streak {
-      left: auto;
-      right: -45vw;
-      background: linear-gradient(
-        270deg,
-        transparent 0%,
-        rgba(91, 142, 125, 0.15) 25%,
-        rgba(244, 162, 89, 0.58) 75%,
-        rgba(255, 255, 255, 0.8) 100%
-      );
-      animation: windSweepPrev 0.92s cubic-bezier(0.16, 0.84, 0.44, 1) forwards;
-    }
-
-    @keyframes windSweepNext {
-      0% { transform: translate3d(0, 0, 0); opacity: 0; }
-      18% { opacity: 0.85; }
-      100% { transform: translate3d(195vw, 0, 0); opacity: 0; }
-    }
-
-    @keyframes windSweepPrev {
-      0% { transform: translate3d(0, 0, 0); opacity: 0; }
-      18% { opacity: 0.85; }
-      100% { transform: translate3d(-195vw, 0, 0); opacity: 0; }
-    }
-
+    /* ================= SCORRIMENTO LATERALE PULITO ================= */
     .slide {
       display: none;
       width: 100%;
@@ -148,17 +90,17 @@
     }
 
     .slide.active { display: flex; flex-direction: column; justify-content: space-between; }
-    .slide.enter-next { animation: slideInRightSmooth 0.85s cubic-bezier(0.16, 0.84, 0.44, 1) both; }
-    .slide.enter-prev { animation: slideInLeftSmooth 0.85s cubic-bezier(0.16, 0.84, 0.44, 1) both; }
+    .slide.enter-next { animation: slideInFromRight 0.42s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .slide.enter-prev { animation: slideInFromLeft 0.42s cubic-bezier(0.22, 1, 0.36, 1) both; }
 
-    @keyframes slideInRightSmooth {
-      0% { opacity: 0; transform: translate3d(140px, 0, 0); }
-      100% { opacity: 1; transform: translate3d(0, 0, 0); }
+    @keyframes slideInFromRight {
+      0% { opacity: 0; transform: translateX(72px); }
+      100% { opacity: 1; transform: translateX(0); }
     }
 
-    @keyframes slideInLeftSmooth {
-      0% { opacity: 0; transform: translate3d(-140px, 0, 0); }
-      100% { opacity: 1; transform: translate3d(0, 0, 0); }
+    @keyframes slideInFromLeft {
+      0% { opacity: 0; transform: translateX(-72px); }
+      100% { opacity: 1; transform: translateX(0); }
     }
 
     h1 { font-size: 2.7rem; line-height: 1.12; margin-bottom: 14px; font-weight: 900; color: var(--ink); }
@@ -282,8 +224,11 @@
     }
     .duo-card:hover { transform: translateY(-3px); }
     .duo-card.c1 { border-bottom-color: var(--ottanio-vento); }
+    .duo-card.c1:hover { border-color: var(--ottanio-vento); }
     .duo-card.c2 { border-bottom-color: var(--verde-oliva); }
+    .duo-card.c2:hover { border-color: var(--verde-oliva); }
     .duo-card.c3 { border-bottom-color: var(--corallo-scuro); }
+    .duo-card.c3:hover { border-color: var(--corallo-scuro); }
     .duo-card-icon { font-size: 1.7rem; margin-bottom: 6px; }
     .duo-card-title { font-weight: 800; font-size: 0.98rem; color: var(--ink); margin-bottom: 4px; }
     .duo-card-sub { font-size: 0.82rem; color: var(--muted); line-height: 1.35; }
@@ -347,29 +292,38 @@
     .beaker-ph { font-size: 0.8rem; color: var(--muted); }
     .beaker-result { font-size: 0.8rem; margin-top: 6px; font-weight: 700; color: var(--ink); min-height: 20px; }
 
-    /* Flame test — colori reali dei sali sul nome */
+    /* Flame test — grigi all'inizio, colorati solo quando cliccati */
     .flame-btn {
-      color: #FFFFFF;
-      border: 2px solid rgba(31, 46, 43, 0.22);
-      border-bottom: 4px solid rgba(0, 0, 0, 0.28);
+      background: #E2E8E5;
+      color: #33413E;
+      border: 2px solid #B7C4BE;
+      border-bottom: 4px solid #96A69F;
       padding: 11px 16px;
       border-radius: 12px;
       font-weight: 800;
       font-size: 0.92rem;
       cursor: pointer;
-      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
-      transition: transform 0.16s ease, box-shadow 0.2s ease, filter 0.2s ease;
+      text-shadow: none;
+      transition: transform 0.16s ease, box-shadow 0.2s ease, filter 0.2s ease, background 0.25s ease, color 0.25s ease;
     }
-    .flame-btn:hover { transform: translateY(-2px); filter: brightness(1.06); }
-    .flame-btn.active { transform: translateY(-2px); box-shadow: 0 0 0 3px var(--crema-buff), 0 8px 18px rgba(0,0,0,0.22); }
+    .flame-btn:hover { transform: translateY(-2px); background: #D4DDD8; }
 
-    .flame-btn[data-key="cucl2"] { background: linear-gradient(135deg, #0E7490, #14B8A6); }
-    .flame-btn[data-key="kno3"]  { background: linear-gradient(135deg, #7E22CE, #C084FC); }
-    .flame-btn[data-key="cuno3"] { background: linear-gradient(135deg, #15803D, #22C55E); }
-    .flame-btn[data-key="nacl"]  { background: linear-gradient(135deg, #D97706, #FACC15); color: #1F2E2B; text-shadow: none; }
-    .flame-btn[data-key="sr"]    { background: linear-gradient(135deg, #9F1239, #E11D48); }
-    .flame-btn[data-key="ba"]    { background: linear-gradient(135deg, #65A30D, #BEF264); color: #1F2E2B; text-shadow: none; }
-    .flame-btn[data-key="hcl"]   { background: linear-gradient(135deg, #475569, #94A3B8); }
+    .flame-btn.active {
+      color: #FFFFFF;
+      border-color: rgba(31, 46, 43, 0.22);
+      border-bottom-color: rgba(0, 0, 0, 0.28);
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+      transform: translateY(-2px);
+      box-shadow: 0 0 0 3px var(--crema-buff), 0 8px 18px rgba(0, 0, 0, 0.22);
+    }
+
+    .flame-btn[data-key="cucl2"].active { background: linear-gradient(135deg, #0E7490, #14B8A6); }
+    .flame-btn[data-key="kno3"].active  { background: linear-gradient(135deg, #7E22CE, #C084FC); }
+    .flame-btn[data-key="cuno3"].active { background: linear-gradient(135deg, #15803D, #22C55E); }
+    .flame-btn[data-key="nacl"].active  { background: linear-gradient(135deg, #D97706, #FACC15); color: #1F2E2B; text-shadow: none; }
+    .flame-btn[data-key="sr"].active    { background: linear-gradient(135deg, #9F1239, #E11D48); }
+    .flame-btn[data-key="ba"].active    { background: linear-gradient(135deg, #65A30D, #BEF264); color: #1F2E2B; text-shadow: none; }
+    .flame-btn[data-key="hcl"].active   { background: linear-gradient(135deg, #475569, #94A3B8); }
 
     .flame-stage {
       background: radial-gradient(circle at bottom, #354B45, #1B2926 75%);
@@ -413,14 +367,6 @@
   </style>
 </head>
 <body>
-  <div class="wind-trail-layer" id="windLayer" aria-hidden="true">
-    <div class="wind-streak" style="--y: 18%; --w: 44vw; --h: 2.5px;"></div>
-    <div class="wind-streak" style="--y: 34%; --w: 32vw; --h: 2px;"></div>
-    <div class="wind-streak" style="--y: 50%; --w: 52vw; --h: 3px;"></div>
-    <div class="wind-streak" style="--y: 67%; --w: 36vw; --h: 2px;"></div>
-    <div class="wind-streak" style="--y: 82%; --w: 46vw; --h: 2.5px;"></div>
-  </div>
-
   <header>
     <div class="logo">🧪 Laboratorio di Chimica Interattivo</div>
     <div class="slide-counter" id="slideCounter">Slide 1 di 6</div>
@@ -621,9 +567,7 @@
   <script>
     const slides = document.querySelectorAll('.slide');
     const dotsContainer = document.getElementById('dotsContainer');
-    const windLayer = document.getElementById('windLayer');
     let current = 0;
-    let windTimer = null;
 
     slides.forEach((_, idx) => {
       const d = document.createElement('div');
@@ -631,16 +575,6 @@
       d.onclick = () => goToSlide(idx);
       dotsContainer.appendChild(d);
     });
-
-    function triggerWindTrail(direction) {
-      clearTimeout(windTimer);
-      windLayer.classList.remove('active', 'go-next', 'go-prev');
-      void windLayer.offsetWidth;
-      windLayer.classList.add('active', direction >= 0 ? 'go-next' : 'go-prev');
-      windTimer = setTimeout(() => {
-        windLayer.classList.remove('active', 'go-next', 'go-prev');
-      }, 960);
-    }
 
     function goToSlide(index) {
       if (index === current || index < 0 || index >= slides.length) return;
@@ -660,7 +594,6 @@
       document.getElementById('prevBtn').disabled = current === 0;
       document.getElementById('nextBtn').disabled = current === slides.length - 1;
 
-      triggerWindTrail(direction);
       if (current === 1) resizeLavaCanvas();
       if (current === 3) updateWave(document.getElementById('phSlider').value);
     }
@@ -728,7 +661,6 @@
       lctx.save();
       lctx.scale(scaleX, scaleY);
 
-      // Ombra sul piano
       const shadow = lctx.createRadialGradient(cx, yBottom + 18, 10, cx, yBottom + 18, 105);
       shadow.addColorStop(0, 'rgba(0,0,0,0.55)');
       shadow.addColorStop(1, 'rgba(0,0,0,0)');
@@ -737,14 +669,12 @@
       lctx.ellipse(cx, yBottom + 18, 106, 20, 0, 0, Math.PI * 2);
       lctx.fill();
 
-      // Parete posteriore vetro
       const backGrad = lctx.createLinearGradient(cx - rx, 0, cx + rx, 0);
       backGrad.addColorStop(0, 'rgba(255,255,255,0.14)');
       backGrad.addColorStop(0.5, 'rgba(255,255,255,0.03)');
       backGrad.addColorStop(1, 'rgba(255,255,255,0.16)');
       drawCylinder(cx, yTop, yBottom, rx, backGrad);
 
-      // Fase 1+: Infuso di cavolo rosso (viola tipico)
       if (lavaPhase >= 1) {
         const liqTop = 244;
         const liqGrad = lctx.createLinearGradient(cx - rx, 0, cx + rx, 0);
@@ -772,7 +702,6 @@
         });
       }
 
-      // Fase 2+: Olio di semi (giallo-ambra naturale)
       if (lavaPhase >= 2) {
         const oilTop = 152;
         const oilBottom = 244;
@@ -789,7 +718,6 @@
         lctx.fill();
       }
 
-      // Fase 3: Bolle viola/magenta di cavolo rosso che salgono nell'olio
       if (lavaPhase === 3) {
         if (Math.random() < 0.34 && bubbles.length < 40) {
           bubbles.push({
@@ -819,7 +747,6 @@
         });
       }
 
-      // Vetro anteriore e riflessi
       lctx.lineWidth = 3;
       lctx.strokeStyle = 'rgba(241, 245, 249, 0.78)';
       lctx.beginPath();
@@ -835,7 +762,6 @@
       lctx.lineWidth = 3;
       lctx.stroke();
 
-      // Tacche e scritte nitide
       lctx.strokeStyle = 'rgba(255, 255, 255, 0.72)';
       lctx.fillStyle = '#FFFFFF';
       lctx.lineWidth = 1.6;
