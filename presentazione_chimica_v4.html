@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Laboratorio di Chimica Interattivo</title>
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --card: #131b2e;
+      --card-light: #1c2640;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent2: #a855f7;
+      --duo-green: #58cc02;
+      --duo-green-dark: #46a302;
+      --duo-blue: #1cb0f6;
+      --duo-blue-dark: #1899d6;
+      --duo-purple: #ce82ff;
+      --duo-purple-dark: #a55eea;
+      --duo-orange: #ff9600;
+      --duo-orange-dark: #e07b00;
+      --border: rgba(148, 163, 184, 0.2);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Nunito', 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body {
+      background: radial-gradient(circle at top right, #1e1b4b, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+    header {
+      padding: 14px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      background: rgba(11, 15, 25, 0.8);
+      backdrop-filter: blur(10px);
+    }
+    .logo { font-weight: 800; font-size: 1.15rem; letter-spacing: 0.3px; color: var(--duo-green); display: flex; align-items: center; gap: 8px; }
+    .slide-counter { font-size: 0.9rem; color: var(--muted); font-weight: 700; }
+    main {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .slide {
+      display: none;
+      width: 100%;
+      max-width: 1040px;
+      min-height: 550px;
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 26px;
+      padding: 36px 40px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      animation: fadeIn 0.35s ease;
+    }
+    .slide.active { display: flex; flex-direction: column; justify-content: space-between; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    h1 { font-size: 2.7rem; line-height: 1.12; margin-bottom: 14px; font-weight: 900; color: #f8fafc; }
+    h2 { font-size: 1.9rem; margin-bottom: 8px; color: #f8fafc; font-weight: 800; }
+    p.subtitle { font-size: 1.08rem; color: var(--muted); margin-bottom: 22px; line-height: 1.5; }
+    .badge {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 99px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      margin-bottom: 14px;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: center; flex: 1; }
+    .btn {
+      background: linear-gradient(135deg, var(--accent), #2563eb);
+      color: #fff;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: transform 0.15s, opacity 0.2s, box-shadow 0.2s, background 0.2s, color 0.2s;
+    }
+    .btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(56, 189, 248, 0.3); }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn-secondary { background: var(--card-light); border: 1px solid var(--border); color: var(--text); }
+    .btn-secondary:hover:not(:disabled) { background: #263454; box-shadow: none; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+    footer {
+      padding: 14px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid var(--border);
+      background: rgba(11, 15, 25, 0.85);
+    }
+    .dots { display: flex; gap: 8px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: #334155; cursor: pointer; transition: all 0.2s; }
+    .dot.active { width: 28px; border-radius: 99px; background: var(--duo-green); }
+
+    /* ================= SLIDE 1 DUOLINGO STYLE ================= */
+    .duo-hero {
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 28px;
+      align-items: center;
+      flex: 1;
+    }
+    .duo-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 15px;
+      border-radius: 99px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      background: rgba(88, 204, 2, 0.16);
+      color: #78e024;
+      border: 2px solid rgba(88, 204, 2, 0.45);
+      margin-bottom: 16px;
+    }
+    .duo-btn-main {
+      background: var(--duo-green);
+      color: #0b1904;
+      border: none;
+      border-bottom: 5px solid var(--duo-green-dark);
+      padding: 15px 30px;
+      border-radius: 16px;
+      font-weight: 900;
+      font-size: 1.05rem;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      cursor: pointer;
+      transition: transform 0.1s, border-bottom-width 0.1s, filter 0.15s;
+    }
+    .duo-btn-main:hover { filter: brightness(1.06); transform: translateY(-1px); }
+    .duo-btn-main:active { transform: translateY(3px); border-bottom-width: 2px; }
+    .duo-mascot {
+      background: radial-gradient(circle at center, rgba(88, 204, 2, 0.18), rgba(28, 176, 246, 0.06) 65%, transparent 75%);
+      border: 2px dashed rgba(88, 204, 2, 0.35);
+      border-radius: 28px;
+      padding: 26px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .duo-flask {
+      font-size: 5.5rem;
+      line-height: 1;
+      filter: drop-shadow(0 12px 24px rgba(88, 204, 2, 0.35));
+      animation: bounceSlow 2.6s ease-in-out infinite;
+    }
+    @keyframes bounceSlow {
+      0%, 100% { transform: translateY(0) rotate(-3deg); }
+      50% { transform: translateY(-10px) rotate(3deg); }
+    }
+    .duo-streak {
+      background: rgba(255, 150, 0, 0.16);
+      border: 2px solid rgba(255, 150, 0, 0.45);
+      color: #ffb74d;
+      padding: 6px 14px;
+      border-radius: 99px;
+      font-weight: 800;
+      font-size: 0.85rem;
+    }
+    .duo-cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-top: 24px;
+    }
+    .duo-card {
+      background: #1a243d;
+      border: 2px solid rgba(148, 163, 184, 0.22);
+      border-bottom-width: 5px;
+      border-radius: 18px;
+      padding: 16px;
+      cursor: pointer;
+      transition: transform 0.15s, border-color 0.2s;
+    }
+    .duo-card:hover { transform: translateY(-3px); }
+    .duo-card.c1 { border-bottom-color: var(--duo-blue-dark); }
+    .duo-card.c1:hover { border-color: var(--duo-blue); }
+    .duo-card.c2 { border-bottom-color: var(--duo-purple-dark); }
+    .duo-card.c2:hover { border-color: var(--duo-purple); }
+    .duo-card.c3 { border-bottom-color: var(--duo-orange-dark); }
+    .duo-card.c3:hover { border-color: var(--duo-orange); }
+    .duo-card-icon { font-size: 1.7rem; margin-bottom: 6px; }
+    .duo-card-title { font-weight: 800; font-size: 0.98rem; color: #f8fafc; margin-bottom: 4px; }
+    .duo-card-sub { font-size: 0.82rem; color: var(--muted); line-height: 1.35; }
+
+    /* Cards & Info boxes */
+    .info-box { background: rgba(15, 23, 42, 0.65); border: 1px solid var(--border); border-radius: 14px; padding: 18px; line-height: 1.55; font-size: 0.96rem; color: #cbd5e1; }
+    .info-box strong { color: #f8fafc; }
+
+    /* Lava lamp 3D canvas */
+    .lava-stage { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    #lavaCanvas {
+      background: radial-gradient(circle at 50% 45%, #162038, #090d16 78%);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      box-shadow: inset 0 0 30px rgba(0,0,0,0.6);
+    }
+
+    /* pH Beakers */
+    .beakers-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin: 20px 0; }
+    .beaker-card {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 10px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+    .beaker-card:hover { transform: translateY(-4px); border-color: var(--accent); }
+    .beaker-glass {
+      width: 72px;
+      height: 100px;
+      margin: 10px auto;
+      border: 3px solid rgba(226, 232, 240, 0.55);
+      border-top: none;
+      border-radius: 0 0 12px 12px;
+      position: relative;
+      overflow: hidden;
+      background: rgba(255,255,255,0.03);
+    }
+    .beaker-liquid {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 62%;
+      background: rgba(203, 213, 225, 0.28);
+      transition: background-color 0.7s ease, height 0.5s ease;
+    }
+    .beaker-name { font-weight: 700; font-size: 0.92rem; margin-bottom: 4px; }
+    .beaker-ph { font-size: 0.8rem; color: var(--muted); }
+    .beaker-result { font-size: 0.8rem; margin-top: 6px; font-weight: 600; min-height: 20px; }
+
+    /* Flame test — gray buttons by default, colored on active click */
+    .flame-btn {
+      background: #2b3548;
+      color: #cbd5e1;
+      border: 2px solid #3f4d67;
+      border-bottom: 4px solid #1d2534;
+      padding: 11px 16px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .flame-btn:hover { background: #364259; color: #f8fafc; transform: translateY(-1px); }
+    .flame-btn.active {
+      color: #0b0f19;
+      transform: translateY(-1px);
+    }
+    .flame-stage {
+      background: radial-gradient(circle at bottom, #1e293b, #090d16 70%);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      height: 300px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding-bottom: 28px;
+      position: relative;
+      overflow: hidden;
+    }
+    .flame {
+      width: 68px;
+      height: 135px;
+      border-radius: 50% 50% 45% 45% / 70% 70% 30% 30%;
+      background: radial-gradient(ellipse at bottom, #fff 0%, #38bdf8 40%, rgba(37, 99, 235, 0.1) 80%);
+      filter: blur(2px);
+      box-shadow: 0 0 40px #38bdf8, 0 0 80px rgba(56, 189, 248, 0.5);
+      transition: all 0.45s ease;
+      animation: flicker 0.18s infinite alternate;
+      margin-bottom: -10px;
+      z-index: 2;
+    }
+    @keyframes flicker {
+      0% { transform: scaleX(1) scaleY(1) rotate(-1deg); }
+      100% { transform: scaleX(0.95) scaleY(1.06) rotate(1deg); }
+    }
+    .burner-base { width: 90px; height: 26px; background: linear-gradient(90deg, #475569, #94a3b8, #475569); border-radius: 6px; z-index: 3; }
+    .burner-pipe { width: 22px; height: 54px; background: linear-gradient(90deg, #334155, #64748b, #334155); z-index: 3; }
+
+    /* Wave canvas */
+    #waveCanvas { width: 100%; height: 150px; background: #0f172a; border: 1px solid var(--border); border-radius: 14px; }
+    input[type=range] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+
+    @media (max-width: 820px) {
+      .grid-2, .duo-hero, .duo-cards { grid-template-columns: 1fr; }
+      .beakers-row { grid-template-columns: repeat(2, 1fr); }
+      h1 { font-size: 2rem; }
+      .slide { padding: 24px 20px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">🧪 Laboratorio di Chimica Interattivo</div>
+    <div class="slide-counter" id="slideCounter">Slide 1 di 6</div>
+  </header>
+
+  <main>
+    <!-- SLIDE 1: Copertina stile Duolingo -->
+    <section class="slide active">
+      <div class="duo-hero">
+        <div>
+          <div class="duo-badge">🚀 Missione Chimica • 12 Febbraio 2026</div>
+          <h1>Esplora, mescola e scopri la chimica!</h1>
+          <p class="subtitle">
+            Una presentazione interattiva degli esperimenti fatti in laboratorio: tocca i pulsanti e i becher per avviare le reazioni, cambiare pH e accendere le fiamme colorate.
+          </p>
+          <button class="duo-btn-main" onclick="goToSlide(1)">Inizia il laboratorio →</button>
+        </div>
+        <div class="duo-mascot">
+          <div class="duo-flask">🧪</div>
+          <div style="font-weight: 800; font-size: 1.05rem; color: #f8fafc;">3 Esperimenti Interattivi</div>
+          <div class="duo-streak">🔥 +100 XP Chimica</div>
+        </div>
+      </div>
+
+      <div class="duo-cards">
+        <div class="duo-card c1" onclick="goToSlide(1)">
+          <div class="duo-card-icon">🫧</div>
+          <div class="duo-card-title">1. Lampada di Lava</div>
+          <div class="duo-card-sub">Becher 3D con densità, bicarbonato e bolle di CO₂.</div>
+        </div>
+        <div class="duo-card c2" onclick="goToSlide(2)">
+          <div class="duo-card-icon">🌈</div>
+          <div class="duo-card-title">2. Scala del pH</div>
+          <div class="duo-card-sub">Antocianine del cavolo rosso su 5 soluzioni.</div>
+        </div>
+        <div class="duo-card c3" onclick="goToSlide(4)">
+          <div class="duo-card-icon">🔥</div>
+          <div class="duo-card-title">3. Saggio alla Fiamma</div>
+          <div class="duo-card-sub">Sali metallici e colori di emissione elettronica.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 2: Lampada di Lava 3D -->
+    <section class="slide">
+      <div>
+        <span class="badge">Esperimento 1</span>
+        <h2>Lampada di Lava con Cavolo Rosso</h2>
+        <p class="subtitle">Aggiungi i reagenti in sequenza nel becher 3D per osservare la stratificazione e l'effervescenza.</p>
+      </div>
+      <div class="grid-2">
+        <div class="lava-stage">
+          <canvas id="lavaCanvas" width="320" height="330"></canvas>
+        </div>
+        <div>
+          <div class="info-box" id="lavaStatus">
+            <strong>Stato iniziale:</strong> il becher è vuoto. Inizia aggiungendo bicarbonato di sodio (NaHCO₃) e 100 mL di infuso di cappuccio rosso.
+          </div>
+          <div class="btn-row" style="flex-direction: column;">
+            <button class="btn" id="lavaStep1" onclick="doLavaStep(1)">1. Versa NaHCO₃ + infuso di cappuccio rosso (100 mL)</button>
+            <button class="btn" id="lavaStep2" onclick="doLavaStep(2)" disabled>2. Versa olio di semi (200 mL in due tempi)</button>
+            <button class="btn" id="lavaStep3" onclick="doLavaStep(3)" disabled>3. Aggiungi aceto lentamente con la pipetta (20 mL)</button>
+            <button class="btn btn-secondary" onclick="resetLava()">↺ Ricomincia esperimento</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 3: Scala del pH -->
+    <section class="slide">
+      <div>
+        <span class="badge">Esperimento 2</span>
+        <h2>Indicatore Naturale: Scala del pH</h2>
+        <p class="subtitle">Clicca su ciascun becher (o premi il pulsante) per versare l'infuso di cappuccio rosso e osservare il viraggio di colore.</p>
+      </div>
+      <div class="beakers-row" id="beakersRow">
+        <div class="beaker-card" onclick="pourPH(0)">
+          <div class="beaker-name">Aceto</div>
+          <div class="beaker-ph">Acido (pH ~3)</div>
+          <div class="beaker-glass"><div class="beaker-liquid" id="liq0"></div></div>
+          <div class="beaker-result" id="res0">Clicca per versare</div>
+        </div>
+        <div class="beaker-card" onclick="pourPH(1)">
+          <div class="beaker-name">Acqua (H₂O)</div>
+          <div class="beaker-ph">Neutro (pH ~7)</div>
+          <div class="beaker-glass"><div class="beaker-liquid" id="liq1"></div></div>
+          <div class="beaker-result" id="res1">Clicca per versare</div>
+        </div>
+        <div class="beaker-card" onclick="pourPH(2)">
+          <div class="beaker-name">Bicarbonato</div>
+          <div class="beaker-ph">Basico debole (~8.5)</div>
+          <div class="beaker-glass"><div class="beaker-liquid" id="liq2"></div></div>
+          <div class="beaker-result" id="res2">Clicca per versare</div>
+        </div>
+        <div class="beaker-card" onclick="pourPH(3)">
+          <div class="beaker-name">Ammoniaca</div>
+          <div class="beaker-ph">Basico (pH ~11)</div>
+          <div class="beaker-glass"><div class="beaker-liquid" id="liq3"></div></div>
+          <div class="beaker-result" id="res3">Clicca per versare</div>
+        </div>
+        <div class="beaker-card" onclick="pourPH(4)">
+          <div class="beaker-name">Idrossido di Sodio</div>
+          <div class="beaker-ph">Molto basico (~13+)</div>
+          <div class="beaker-glass"><div class="beaker-liquid" id="liq4"></div></div>
+          <div class="beaker-result" id="res4">Clicca per versare</div>
+        </div>
+      </div>
+      <div class="btn-row" style="justify-content: center;">
+        <button class="btn" onclick="pourAllPH()">Versa l'infuso in tutti i becher</button>
+        <button class="btn btn-secondary" onclick="resetPH()">↺ Reset becher</button>
+      </div>
+    </section>
+
+    <!-- SLIDE 4: Teoria Antocianine -->
+    <section class="slide">
+      <div>
+        <span class="badge">Teoria</span>
+        <h2>Perché cambia il colore? Le Antocianine</h2>
+        <p class="subtitle">Il cavolo rosso contiene flavonoidi chiamati antocianine: la loro struttura cambia in base agli ioni H⁺ e OH⁻.</p>
+      </div>
+      <div class="grid-2">
+        <div class="info-box">
+          <p style="margin-bottom:12px;"><strong>Ambiente acido:</strong> prevalgono gli ioni <strong>H⁺</strong> rispetto agli OH⁻.</p>
+          <p style="margin-bottom:12px;"><strong>Effetto chimico:</strong> la variazione del pH modifica la struttura chimica delle antocianine, cambiando la <strong>lunghezza d'onda della luce assorbita</strong> (e quindi il colore che vediamo).</p>
+          <p><strong>Sposta lo slider →</strong> per osservare come la frequenza d'onda e il colore percepito cambiano in base al pH della soluzione.</p>
+        </div>
+        <div>
+          <canvas id="waveCanvas" width="420" height="150"></canvas>
+          <div style="margin-top: 16px;">
+            <label for="phSlider" style="display:flex; justify-content:space-between; font-size:0.9rem; margin-bottom:6px;">
+              <span>Acido (pH 2)</span>
+              <strong id="phSliderLabel">pH 7 — Neutro (Viola)</strong>
+              <span>Basico (pH 14)</span>
+            </label>
+            <input type="range" id="phSlider" min="2" max="14" value="7" oninput="updateWave(this.value)">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 5: Saggio alla Fiamma -->
+    <section class="slide">
+      <div>
+        <span class="badge">Esperimento 3</span>
+        <h2>Saggio alla Fiamma</h2>
+        <p class="subtitle">Intingi il filo di nichel-cromo (materiale inerte, pulito con HCl tra una prova e l'altra) nei composti e portalo sulla fiamma.</p>
+      </div>
+      <div class="grid-2">
+        <div class="flame-stage">
+          <div class="flame" id="flameEl"></div>
+          <div class="burner-pipe"></div>
+          <div class="burner-base"></div>
+        </div>
+        <div>
+          <div class="info-box" id="flameInfo">
+            <strong>Fiamma neutra:</strong> scegli un sale metallico qui sotto per osservare il colore caratteristico rilasciato dagli elettroni quando tornano dallo stato eccitato allo stato fondamentale.
+          </div>
+          <div class="btn-row" id="flameButtons">
+            <button class="flame-btn" data-key="cucl2" onclick="setFlame('cucl2', this)">Cloruro di Rame (CuCl₂)</button>
+            <button class="flame-btn" data-key="kno3" onclick="setFlame('kno3', this)">Nitrato di Potassio (KNO₃)</button>
+            <button class="flame-btn" data-key="cuno3" onclick="setFlame('cuno3', this)">Nitrato di Rame</button>
+            <button class="flame-btn" data-key="nacl" onclick="setFlame('nacl', this)">Cloruro di Sodio (NaCl)</button>
+            <button class="flame-btn" data-key="sr" onclick="setFlame('sr', this)">Carbonato di Stronzio</button>
+            <button class="flame-btn" data-key="ba" onclick="setFlame('ba', this)">Carbonato di Bario</button>
+            <button class="flame-btn" data-key="hcl" onclick="setFlame('hcl', this)">Pulizia con HCl</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 6: Conclusioni -->
+    <section class="slide">
+      <div>
+        <span class="badge">Riepilogo</span>
+        <h2>Cosa abbiamo imparato</h2>
+        <p class="subtitle">I tre esperimenti mostrano come la chimica renda visibili fenomeni invisibili a occhio nudo.</p>
+      </div>
+      <div class="grid-2" style="align-items: stretch;">
+        <div class="info-box">
+          <strong style="color:var(--accent);">1. Densità e Gas</strong>
+          <p style="margin-top:8px;">L'olio non si mescola con l'acqua e resta in superficie per minore densità. La reazione acido-base tra bicarbonato e aceto libera bolle di CO₂ che trascinano verso l'alto le gocce colorate.</p>
+        </div>
+        <div class="info-box">
+          <strong style="color:#c084fc;">2. Indicatori di pH</strong>
+          <p style="margin-top:8px;">Le antocianine del cavolo rosso funzionano come sensori naturali: passando da acido a basico virano da rosa scuro → viola → turchese → verde → giallo.</p>
+        </div>
+        <div class="info-box" style="grid-column: 1 / -1;">
+          <strong style="color:#34d399;">3. Spettro di Emissione (Saggio alla Fiamma)</strong>
+          <p style="margin-top:8px;">Il calore eccita gli elettroni del catione metallico. Quando tornano allo stato fondamentale rilasciano energia sotto forma di fotoni con una lunghezza d'onda specifica, creando il colore caratteristico della fiamma.</p>
+        </div>
+      </div>
+      <div class="btn-row" style="justify-content:center; margin-top:20px;">
+        <button class="btn btn-secondary" onclick="goToSlide(0)">↺ Torna alla copertina</button>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <button class="btn btn-secondary" id="prevBtn" onclick="changeSlide(-1)" disabled>← Precedente</button>
+    <div class="dots" id="dotsContainer"></div>
+    <button class="btn" id="nextBtn" onclick="changeSlide(1)">Successiva →</button>
+  </footer>
+
+  <script>
+    // Navigation
+    const slides = document.querySelectorAll('.slide');
+    const dotsContainer = document.getElementById('dotsContainer');
+    let current = 0;
+
+    slides.forEach((_, idx) => {
+      const d = document.createElement('div');
+      d.className = 'dot' + (idx === 0 ? ' active' : '');
+      d.onclick = () => goToSlide(idx);
+      dotsContainer.appendChild(d);
+    });
+
+    function goToSlide(index) {
+      slides[current].classList.remove('active');
+      dotsContainer.children[current].classList.remove('active');
+      current = index;
+      slides[current].classList.add('active');
+      dotsContainer.children[current].classList.add('active');
+      document.getElementById('slideCounter').textContent = `Slide ${current + 1} di ${slides.length}`;
+      document.getElementById('prevBtn').disabled = current === 0;
+      document.getElementById('nextBtn').disabled = current === slides.length - 1;
+      if (current === 3) updateWave(document.getElementById('phSlider').value);
+    }
+
+    function changeSlide(dir) {
+      const next = current + dir;
+      if (next >= 0 && next < slides.length) goToSlide(next);
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') changeSlide(1);
+      if (e.key === 'ArrowLeft') changeSlide(-1);
+    });
+
+    // ================= 3D LAVA LAMP BEAKER CANVAS =================
+    const lavaCanvas = document.getElementById('lavaCanvas');
+    const lctx = lavaCanvas.getContext('2d');
+    let lavaPhase = 0;
+    let bubbles = [];
+    let crystals = [];
+    let t = 0;
+
+    for (let i = 0; i < 42; i++) {
+      crystals.push({
+        x: 92 + Math.random() * 136,
+        y: 272 + Math.random() * 12,
+        r: 1.5 + Math.random() * 2.5
+      });
+    }
+
+    function drawCylinder(x, yTop, yBottom, rx, fillStyle, strokeStyle) {
+      lctx.save();
+      lctx.beginPath();
+      lctx.ellipse(x, yTop, rx, 14, 0, Math.PI, 0, false);
+      lctx.lineTo(x + rx, yBottom);
+      lctx.ellipse(x, yBottom, rx, 16, 0, 0, Math.PI, false);
+      lctx.closePath();
+      if (fillStyle) {
+        lctx.fillStyle = fillStyle;
+        lctx.fill();
+      }
+      if (strokeStyle) {
+        lctx.strokeStyle = strokeStyle;
+        lctx.stroke();
+      }
+      lctx.restore();
+    }
+
+    function drawLava() {
+      t += 0.04;
+      lctx.clearRect(0, 0, 320, 330);
+
+      const cx = 160;
+      const rx = 86;
+      const yTop = 58;
+      const yBottom = 278;
+
+      // Table shadow
+      lctx.save();
+      const shadow = lctx.createRadialGradient(cx, yBottom + 18, 10, cx, yBottom + 18, 105);
+      shadow.addColorStop(0, 'rgba(0,0,0,0.65)');
+      shadow.addColorStop(1, 'rgba(0,0,0,0)');
+      lctx.fillStyle = shadow;
+      lctx.beginPath();
+      lctx.ellipse(cx, yBottom + 18, 108, 22, 0, 0, Math.PI * 2);
+      lctx.fill();
+      lctx.restore();
+
+      // Back wall of glass beaker
+      lctx.save();
+      const backGrad = lctx.createLinearGradient(cx - rx, 0, cx + rx, 0);
+      backGrad.addColorStop(0, 'rgba(203,213,225,0.16)');
+      backGrad.addColorStop(0.25, 'rgba(255,255,255,0.03)');
+      backGrad.addColorStop(0.75, 'rgba(255,255,255,0.03)');
+      backGrad.addColorStop(1, 'rgba(148,163,184,0.18)');
+      drawCylinder(cx, yTop, yBottom, rx, backGrad, null);
+      lctx.restore();
+
+      // Phase 1+: Baking soda + Red Cabbage infusion (deep 3D cylinder)
+      if (lavaPhase >= 1) {
+        const liqTop = 244;
+        const liqGrad = lctx.createLinearGradient(cx - rx, 0, cx + rx, 0);
+        if (lavaPhase === 3) {
+          liqGrad.addColorStop(0, '#4c1d95');
+          liqGrad.addColorStop(0.35, '#8b5cf6');
+          liqGrad.addColorStop(0.65, '#6d28d9');
+          liqGrad.addColorStop(1, '#3b0764');
+        } else {
+          liqGrad.addColorStop(0, '#075985');
+          liqGrad.addColorStop(0.35, '#0ea5e9');
+          liqGrad.addColorStop(0.65, '#0284c7');
+          liqGrad.addColorStop(1, '#0c4a6e');
+        }
+        drawCylinder(cx, liqTop, yBottom - 2, rx - 3, liqGrad, null);
+
+        // Liquid meniscus top ellipse
+        lctx.save();
+        lctx.beginPath();
+        lctx.ellipse(cx, liqTop, rx - 3, 13, 0, 0, Math.PI * 2);
+        lctx.fillStyle = lavaPhase === 3 ? 'rgba(192,132,252,0.55)' : 'rgba(125,211,252,0.55)';
+        lctx.fill();
+        lctx.restore();
+
+        // Baking soda crystals settled at bottom
+        crystals.forEach(c => {
+          lctx.beginPath();
+          lctx.arc(c.x, c.y, c.r, 0, Math.PI * 2);
+          lctx.fillStyle = 'rgba(248,250,252,0.75)';
+          lctx.fill();
+        });
+      }
+
+      // Phase 2+: Oil layer with glossy amber 3D gradient
+      if (lavaPhase >= 2) {
+        const oilTop = 152;
+        const oilBottom = 244;
+        const oilGrad = lctx.createLinearGradient(cx - rx, 0, cx + rx, 0);
+        oilGrad.addColorStop(0, 'rgba(161, 98, 7, 0.72)');
+        oilGrad.addColorStop(0.28, 'rgba(253, 224, 71, 0.58)');
+        oilGrad.addColorStop(0.65, 'rgba(234, 179, 8, 0.52)');
+        oilGrad.addColorStop(1, 'rgba(133, 77, 14, 0.75)');
+        drawCylinder(cx, oilTop, oilBottom, rx - 3, oilGrad, null);
+
+        // Glossy meniscus of oil
+        lctx.save();
+        lctx.beginPath();
+        lctx.ellipse(cx, oilTop, rx - 3, 13, 0, 0, Math.PI * 2);
+        lctx.fillStyle = 'rgba(254, 240, 138, 0.65)';
+        lctx.fill();
+        lctx.strokeStyle = 'rgba(254, 249, 195, 0.8)';
+        lctx.lineWidth = 1.5;
+        lctx.stroke();
+        lctx.restore();
+      }
+
+      // Phase 3: CO2 lava bubbles rising and falling inside the oil layer
+      if (lavaPhase === 3) {
+        if (Math.random() < 0.35 && bubbles.length < 44) {
+          bubbles.push({
+            x: cx - 64 + Math.random() * 128,
+            y: 264,
+            r: 4 + Math.random() * 8,
+            vy: -1.1 - Math.random() * 1.4,
+            wobble: Math.random() * Math.PI * 2,
+            color: Math.random() > 0.45 ? '#c084fc' : '#f472b6'
+          });
+        }
+        bubbles.forEach((b, i) => {
+          b.y += b.vy;
+          b.x += Math.sin(t * 1.5 + b.wobble) * 0.45;
+          if (b.y < 160) b.vy = Math.abs(b.vy) * 0.72;
+
+          // 3D shaded bubble
+          const bg = lctx.createRadialGradient(b.x - b.r * 0.35, b.y - b.r * 0.35, b.r * 0.15, b.x, b.y, b.r);
+          bg.addColorStop(0, '#ffffff');
+          bg.addColorStop(0.35, b.color);
+          bg.addColorStop(1, '#3b0764');
+          lctx.beginPath();
+          lctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+          lctx.fillStyle = bg;
+          lctx.fill();
+
+          if (b.y > 268) bubbles.splice(i, 1);
+        });
+      }
+
+      // Front glass rim & specular reflections
+      lctx.save();
+      lctx.lineWidth = 3;
+      lctx.strokeStyle = 'rgba(226,232,240,0.65)';
+      // Left & right walls + bottom curve
+      lctx.beginPath();
+      lctx.moveTo(cx - rx, yTop);
+      lctx.lineTo(cx - rx, yBottom);
+      lctx.ellipse(cx, yBottom, rx, 16, 0, Math.PI, 0, true);
+      lctx.lineTo(cx + rx, yTop);
+      lctx.stroke();
+
+      // Top rim ellipse
+      lctx.beginPath();
+      lctx.ellipse(cx, yTop, rx, 14, 0, 0, Math.PI * 2);
+      lctx.strokeStyle = 'rgba(241,245,249,0.85)';
+      lctx.lineWidth = 3.5;
+      lctx.stroke();
+
+      // Specular glass shine (left highlight strip)
+      lctx.beginPath();
+      lctx.moveTo(cx - rx + 12, yTop + 18);
+      lctx.lineTo(cx - rx + 12, yBottom - 8);
+      lctx.strokeStyle = 'rgba(255,255,255,0.28)';
+      lctx.lineWidth = 8;
+      lctx.lineCap = 'round';
+      lctx.stroke();
+
+      // Right thin reflection
+      lctx.beginPath();
+      lctx.moveTo(cx + rx - 10, yTop + 24);
+      lctx.lineTo(cx + rx - 10, yBottom - 16);
+      lctx.strokeStyle = 'rgba(255,255,255,0.14)';
+      lctx.lineWidth = 3.5;
+      lctx.stroke();
+
+      // Graduation marks (mL)
+      lctx.strokeStyle = 'rgba(248,250,252,0.55)';
+      lctx.fillStyle = 'rgba(248,250,252,0.7)';
+      lctx.lineWidth = 1.5;
+      lctx.font = 'bold 10px sans-serif';
+      const marks = [
+        { y: 244, label: '100' },
+        { y: 198, label: '200' },
+        { y: 152, label: '300' },
+        { y: 104, label: '400' }
+      ];
+      marks.forEach(m => {
+        lctx.beginPath();
+        lctx.moveTo(cx + rx - 22, m.y);
+        lctx.lineTo(cx + rx - 8, m.y);
+        lctx.stroke();
+        lctx.fillText(m.label + ' mL', cx + rx - 58, m.y + 3);
+      });
+      lctx.restore();
+
+      requestAnimationFrame(drawLava);
+    }
+    drawLava();
+
+    function doLavaStep(step) {
+      const status = document.getElementById('lavaStatus');
+      if (step === 1) {
+        lavaPhase = 1;
+        status.innerHTML = '<strong>Fase 1:</strong> il bicarbonato si deposita sul fondo e rende l\'infuso di cappuccio rosso basico, colorandolo di <strong>turchese</strong>.';
+        document.getElementById('lavaStep1').disabled = true;
+        document.getElementById('lavaStep2').disabled = false;
+      } else if (step === 2) {
+        lavaPhase = 2;
+        status.innerHTML = '<strong>Fase 2:</strong> l\'olio di semi (200 mL) galleggia sopra la soluzione acquosa perché ha una <strong>densità minore</strong> e non è solubile in acqua.';
+        document.getElementById('lavaStep2').disabled = true;
+        document.getElementById('lavaStep3').disabled = false;
+      } else if (step === 3) {
+        lavaPhase = 3;
+        status.innerHTML = '<strong>Fase 3 (Reazione!):</strong> con i 20 mL di aceto il livello resta intorno ai 300 mL e la CO₂ libera bolle che salgono attraverso l\'olio (100 mL infuso + 200 mL olio ≈ 300 mL totali).';
+        document.getElementById('lavaStep3').disabled = true;
+      }
+    }
+
+    function resetLava() {
+      lavaPhase = 0;
+      bubbles = [];
+      document.getElementById('lavaStatus').innerHTML = '<strong>Stato iniziale:</strong> il becher è vuoto. Inizia aggiungendo bicarbonato di sodio (NaHCO₃) e 100 mL di infuso di cappuccio rosso.';
+      document.getElementById('lavaStep1').disabled = false;
+      document.getElementById('lavaStep2').disabled = true;
+      document.getElementById('lavaStep3').disabled = true;
+    }
+
+    // pH Beakers
+    const phData = [
+      { color: '#e11d48', text: 'Rosa scuro (Acido)' },
+      { color: '#8b5cf6', text: 'Viola (Neutro)' },
+      { color: '#06b6d4', text: 'Turchese (Basico)' },
+      { color: '#10b981', text: 'Verde (Basico)' },
+      { color: '#eab308', text: 'Giallo (Molto basico)' }
+    ];
+
+    function pourPH(i) {
+      const liq = document.getElementById('liq' + i);
+      const res = document.getElementById('res' + i);
+      liq.style.backgroundColor = phData[i].color;
+      liq.style.height = '76%';
+      res.textContent = phData[i].text;
+      res.style.color = phData[i].color;
+    }
+
+    function pourAllPH() {
+      phData.forEach((_, i) => setTimeout(() => pourPH(i), i * 180));
+    }
+
+    function resetPH() {
+      phData.forEach((_, i) => {
+        const liq = document.getElementById('liq' + i);
+        const res = document.getElementById('res' + i);
+        liq.style.backgroundColor = 'rgba(203, 213, 225, 0.28)';
+        liq.style.height = '62%';
+        res.textContent = 'Clicca per versare';
+        res.style.color = '#94a3b8';
+      });
+    }
+
+    // Wave Canvas (Slide 4)
+    const waveCanvas = document.getElementById('waveCanvas');
+    const wctx = waveCanvas.getContext('2d');
+
+    function updateWave(ph) {
+      ph = Number(ph);
+      let color = '#8b5cf6';
+      let label = `pH ${ph} — Neutro (Viola)`;
+      if (ph <= 4) { color = '#e11d48'; label = `pH ${ph} — Acido forte (Rosa scuro)`; }
+      else if (ph <= 6) { color = '#ec4899'; label = `pH ${ph} — Acido debole (Rosa)`; }
+      else if (ph >= 8 && ph <= 9) { color = '#06b6d4'; label = `pH ${ph} — Basico debole (Turchese)`; }
+      else if (ph >= 10 && ph <= 12) { color = '#10b981'; label = `pH ${ph} — Basico (Verde)`; }
+      else if (ph >= 13) { color = '#eab308'; label = `pH ${ph} — Basico forte (Giallo)`; }
+
+      document.getElementById('phSliderLabel').textContent = label;
+      document.getElementById('phSliderLabel').style.color = color;
+
+      wctx.clearRect(0, 0, waveCanvas.width, waveCanvas.height);
+      wctx.beginPath();
+      const freq = 0.02 + (ph - 2) * 0.004;
+      for (let x = 0; x < waveCanvas.width; x++) {
+        const y = 75 + Math.sin(x * freq) * 45;
+        if (x === 0) wctx.moveTo(x, y);
+        else wctx.lineTo(x, y);
+      }
+      wctx.strokeStyle = color;
+      wctx.lineWidth = 4;
+      wctx.stroke();
+    }
+    updateWave(7);
+
+    // Flame Test (Slide 5) — Gray buttons that turn the flame color when clicked
+    const flames = {
+      cucl2: { main: '#38bdf8', dark: '#0284c7', glow: '#0284c7', text: '#06131f', title: 'Cloruro di Rame (CuCl₂)', desc: 'Fiamma <strong>azzurra</strong> intensa dovuta allo ione rame (Cu²⁺).' },
+      kno3: { main: '#c084fc', dark: '#9333ea', glow: '#9333ea', text: '#160524', title: 'Nitrato di Potassio (KNO₃)', desc: 'Fiamma <strong>viola / rosa</strong> caratteristica del potassio (K⁺).' },
+      cuno3: { main: '#22c55e', dark: '#15803d', glow: '#16a34a', text: '#051f0f', title: 'Nitrato di Rame', desc: 'Fiamma <strong>verde</strong> brillante dovuta ai sali di rame.' },
+      nacl: { main: '#fb923c', dark: '#c2410c', glow: '#ea580c', text: '#1f0b02', title: 'Cloruro di Sodio (NaCl)', desc: 'Fiamma <strong>arancione / rosso-gialla</strong> tipica del sodio (Na⁺).' },
+      sr: { main: '#f59e0b', dark: '#b45309', glow: '#d97706', text: '#1f1202', title: 'Carbonato di Stronzio', desc: 'Fiamma <strong>arancione / giallo scuro</strong> osservata in laboratorio.' },
+      ba: { main: '#a3e635', dark: '#4d7c0f', glow: '#65a30d', text: '#111f02', title: 'Carbonato di Bario', desc: 'Fiamma <strong>verde giallastra</strong> caratteristica del bario (Ba²⁺).' },
+      hcl: { main: '#38bdf8', dark: '#0369a1', glow: 'rgba(56,189,248,0.45)', text: '#06131f', title: 'Pulizia con HCl', desc: 'Il filo di nichel-cromo viene immerso in <strong>HCl</strong> e passato sulla fiamma per eliminare residui prima della prova successiva.' }
+    };
+
+    function setFlame(key, btnEl) {
+      const f = flames[key];
+      const el = document.getElementById('flameEl');
+      el.style.background = `radial-gradient(ellipse at bottom, #fff 0%, ${f.main} 45%, rgba(0,0,0,0) 85%)`;
+      el.style.boxShadow = `0 0 45px ${f.glow}, 0 0 90px ${f.glow}`;
+      document.getElementById('flameInfo').innerHTML = `<strong>${f.title}:</strong> ${f.desc}`;
+
+      // Reset all flame buttons to gray
+      document.querySelectorAll('.flame-btn').forEach(b => {
+        b.classList.remove('active');
+        b.style.background = '';
+        b.style.borderColor = '';
+        b.style.borderBottomColor = '';
+        b.style.color = '';
+        b.style.boxShadow = '';
+      });
+
+      // Highlight only the clicked button with the flame color
+      if (btnEl) {
+        btnEl.classList.add('active');
+        btnEl.style.background = f.main;
+        btnEl.style.borderColor = f.main;
+        btnEl.style.borderBottomColor = f.dark;
+        btnEl.style.color = f.text;
+        btnEl.style.boxShadow = `0 0 18px ${f.glow}`;
+      }
+    }
+  </script>
+</body>
+</html>
